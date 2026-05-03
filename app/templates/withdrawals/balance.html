@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}我的余额 - 直播平台资金结算系统{% endblock %}
+{% block page_title %}我的余额{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 余额概览 -->
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-wallet2 text-primary" style="font-size: 3rem;"></i>
+                <h3 class="mt-3 mb-1">可提现余额</h3>
+                <div class="display-4 text-success">¥{{ "%.2f"|format(available_balance) }}</div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-3">
+                    <div>
+                        <div class="text-muted small">累计已结算</div>
+                        <div class="h5">¥{{ "%.2f"|format(total_settled) }}</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="text-muted small">累计已提现</div>
+                        <div class="h5">¥{{ "%.2f"|format(total_withdrawn) }}</div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <div class="text-muted small">待审核提现</div>
+                        <div class="h5">¥{{ "%.2f"|format(pending_amount) }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="d-grid gap-2">
+            {% if available_balance >= 100 %}
+            <a href="{{ url_for('withdrawals.create') }}" class="btn btn-primary btn-lg">
+                <i class="bi bi-credit-card me-2"></i>申请提现
+            </a>
+            {% else %}
+            <button class="btn btn-secondary btn-lg" disabled>
+                <i class="bi bi-credit-card me-2"></i>申请提现（余额不足）
+            </button>
+            <small class="text-center text-muted">最小提现金额为¥100</small>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- 最近结算记录 -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-file-text me-2"></i>最近结算记录</span>
+                <a href="{{ url_for('settlements.list') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if recent_settlements %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>结算单号</th>
+                                <th>周期</th>
+                                <th>类型</th>
+                                <th>金额</th>
+                                <th>状态</th>
+                                <th>时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for settlement in recent_settlements %}
+                            <tr>
+                                <td>{{ settlement.settlement_number }}</td>
+                                <td>{{ settlement.period_start.strftime('%m-%d') }} ~ {{ settlement.period_end.strftime('%m-%d') }}</td>
+                                <td>{{ settlement.settlement_type }}</td>
+                                <td class="text-success">¥{{ "%.2f"|format(settlement.net_amount) }}</td>
+                                <td>
+                                    {% if settlement.status == '已支付' %}
+                                    <span class="badge badge-success">{{ settlement.status }}</span>
+                                    {% elif settlement.status == '待处理' %}
+                                    <span class="badge badge-warning">{{ settlement.status }}</span>
+                                    {% else %}
+                                    <span class="badge badge-info">{{ settlement.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ settlement.created_at.strftime('%Y-%m-%d') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">暂无结算记录</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-credit-card me-2"></i>最近提现记录</span>
+                <a href="{{ url_for('withdrawals.list') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if recent_withdrawals %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>提现单号</th>
+                                <th>金额</th>
+                                <th>实际到账</th>
+                                <th>状态</th>
+                                <th>申请时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for withdrawal in recent_withdrawals %}
+                            <tr>
+                                <td>{{ withdrawal.withdrawal_number }}</td>
+                                <td>¥{{ "%.2f"|format(withdrawal.amount) }}</td>
+                                <td class="text-success">¥{{ "%.2f"|format(withdrawal.actual_amount) }}</td>
+                                <td>
+                                    {% if withdrawal.status == '已转账' %}
+                                    <span class="badge badge-success">{{ withdrawal.status }}</span>
+                                    {% elif withdrawal.status in ['待审核', '已通过'] %}
+                                    <span class="badge badge-warning">{{ withdrawal.status }}</span>
+                                    {% elif withdrawal.status == '转账失败' %}
+                                    <span class="badge badge-danger">{{ withdrawal.status }}</span>
+                                    {% else %}
+                                    <span class="badge badge-info">{{ withdrawal.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ withdrawal.request_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">暂无提现记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

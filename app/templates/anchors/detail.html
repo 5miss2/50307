@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}主播详情 - 直播平台资金结算系统{% endblock %}
+{% block page_title %}主播详情{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- 主播基本信息 -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-person-circle me-2"></i>主播信息</span>
+                <span class="badge badge-{{ 'success' if anchor.status == '已签约' else 'secondary' if anchor.status == '未签约' else 'danger' }}">
+                    {{ anchor.status }}
+                </span>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td class="text-muted" style="width: 150px;">主播名称</td>
+                        <td class="fw-bold">{{ anchor.anchor_name }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">真实姓名</td>
+                        <td>{{ anchor.user.real_name or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">平台ID</td>
+                        <td>{{ anchor.platform_id or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">房间号</td>
+                        <td>{{ anchor.room_id or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">主播分类</td>
+                        <td>{{ anchor.category or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">等级</td>
+                        <td>
+                            <span class="badge badge-{{ 'primary' if anchor.level == '普通' else 'success' if anchor.level == '金牌' else 'warning' }}">
+                                {{ anchor.level }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">签约日期</td>
+                        <td>{{ anchor.join_date.strftime('%Y-%m-%d') if anchor.join_date else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">解约日期</td>
+                        <td>{{ anchor.exit_date.strftime('%Y-%m-%d') if anchor.exit_date else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">创建时间</td>
+                        <td>{{ anchor.created_at.strftime('%Y-%m-%d %H:%M') if anchor.created_at else '-' }}</td>
+                    </tr>
+                </table>
+                
+                <div class="d-flex gap-2 mt-4">
+                    <a href="{{ url_for('anchors.list') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>返回列表
+                    </a>
+                    {% if current_user.role in ['admin', 'finance'] %}
+                    <a href="{{ url_for('anchors.create_contract') }}?anchor_id={{ anchor.user_id }}" class="btn btn-primary">
+                        <i class="bi bi-file-text me-1"></i>创建合同
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- 合同列表 -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-file-text me-2"></i>合同记录</span>
+                {% if current_user.role in ['admin', 'finance'] %}
+                <a href="{{ url_for('anchors.create_contract') }}?anchor_id={{ anchor.user_id }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>新建合同
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if contracts %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>合同编号</th>
+                                <th>类型</th>
+                                <th>期限</th>
+                                <th>分成比例</th>
+                                <th>底薪</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for contract in contracts %}
+                            <tr>
+                                <td class="fw-bold">{{ contract.contract_number }}</td>
+                                <td>{{ contract.contract_type }}</td>
+                                <td>
+                                    <div>{{ contract.start_date.strftime('%Y-%m-%d') }}</div>
+                                    <div class="text-muted small">至 {{ contract.end_date.strftime('%Y-%m-%d') }}</div>
+                                </td>
+                                <td>{{ "%.0f"|format(contract.revenue_share_rate * 100) }}%</td>
+                                <td>¥{{ "%.2f"|format(contract.base_salary) }}</td>
+                                <td>
+                                    {% if contract.status == '已生效' %}
+                                    <span class="badge badge-success">{{ contract.status }}</span>
+                                    {% elif contract.status == '待审批' %}
+                                    <span class="badge badge-warning">{{ contract.status }}</span>
+                                    {% else %}
+                                    <span class="badge badge-secondary">{{ contract.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('anchors.contract_detail', contract_id=contract.id) }}" class="btn btn-sm btn-outline-info">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">暂无合同记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- 关联用户信息 -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-person-badge me-2"></i>关联账户信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <td class="text-muted">用户名</td>
+                        <td>{{ anchor.user.username }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">邮箱</td>
+                        <td>{{ anchor.user.email or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">手机号</td>
+                        <td>{{ anchor.user.phone or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">身份证号</td>
+                        <td>{{ anchor.user.id_card or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">开户银行</td>
+                        <td>{{ anchor.user.bank_name or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">银行账号</td>
+                        <td>{{ anchor.user.bank_account or '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 快捷操作 -->
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning-charge me-2"></i>快捷操作
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if current_user.role in ['admin', 'finance'] %}
+                    <a href="{{ url_for('rewards.list') }}?anchor_id={{ anchor.user_id }}" class="btn btn-outline-primary">
+                        <i class="bi bi-cash-stack me-1"></i>查看打赏记录
+                    </a>
+                    <a href="{{ url_for('earnings.list') }}?anchor_id={{ anchor.user_id }}" class="btn btn-outline-success">
+                        <i class="bi bi-wallet2 me-1"></i>查看收益记录
+                    </a>
+                    <a href="{{ url_for('settlements.list') }}?anchor_id={{ anchor.user_id }}" class="btn btn-outline-info">
+                        <i class="bi bi-file-text me-1"></i>查看结算记录
+                    </a>
+                    <a href="{{ url_for('withdrawals.list') }}?anchor_id={{ anchor.user_id }}" class="btn btn-outline-warning">
+                        <i class="bi bi-credit-card me-1"></i>查看提现记录
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('rewards.list') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-cash-stack me-1"></i>我的打赏记录
+                    </a>
+                    <a href="{{ url_for('earnings.list') }}" class="btn btn-outline-success">
+                        <i class="bi bi-wallet2 me-1"></i>我的收益记录
+                    </a>
+                    <a href="{{ url_for('settlements.list') }}" class="btn btn-outline-info">
+                        <i class="bi bi-file-text me-1"></i>我的结算记录
+                    </a>
+                    <a href="{{ url_for('withdrawals.balance') }}" class="btn btn-outline-warning">
+                        <i class="bi bi-credit-card me-1"></i>我的余额
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

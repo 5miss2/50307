@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}创建合同 - 直播平台资金结算系统{% endblock %}
+{% block page_title %}创建合同{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-file-text me-2"></i>合同信息
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="anchor_id" class="form-label">选择主播 *</label>
+                            <select class="form-select" id="anchor_id" name="anchor_id" required>
+                                <option value="">请选择主播</option>
+                                {% for anchor in anchors %}
+                                <option value="{{ anchor.user_id }}" {% if request.args.get('anchor_id')|int == anchor.user_id %}selected{% endif %}>
+                                    {{ anchor.anchor_name }} ({{ anchor.platform_id or anchor.user.username }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="contract_number" class="form-label">合同编号 *</label>
+                            <input type="text" class="form-control" id="contract_number" name="contract_number" 
+                                   required placeholder="请输入合同编号">
+                            <small class="text-muted">建议格式：CT + 日期时间，如 CT20240501000001</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="contract_type" class="form-label">合同类型 *</label>
+                            <select class="form-select" id="contract_type" name="contract_type" required>
+                                <option value="">请选择合同类型</option>
+                                <option value="独家合约">独家合约</option>
+                                <option value="非独家合约">非独家合约</option>
+                                <option value="钻石合约">钻石合约</option>
+                                <option value="金牌合约">金牌合约</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="revenue_share_rate" class="form-label">分成比例 *</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="revenue_share_rate" name="revenue_share_rate" 
+                                       step="0.01" min="0" max="1" value="0.5" required placeholder="0.5">
+                                <span class="input-group-text">（主播分成比例，如0.5表示50%）</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="start_date" class="form-label">开始日期 *</label>
+                            <input type="date" class="form-control" id="start_date" name="start_date" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="end_date" class="form-label">结束日期 *</label>
+                            <input type="date" class="form-control" id="end_date" name="end_date" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="base_salary" class="form-label">底薪</label>
+                            <div class="input-group">
+                                <span class="input-group-text">¥</span>
+                                <input type="number" class="form-control" id="base_salary" name="base_salary" 
+                                       step="0.01" min="0" value="0" placeholder="0">
+                            </div>
+                            <small class="text-muted">如无底薪请填0</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="bonus_terms" class="form-label">奖金条款</label>
+                        <textarea class="form-control" id="bonus_terms" name="bonus_terms" rows="3" 
+                                  placeholder="请描述奖金条款，如：月流水达到10万奖励5000元，月流水达到50万奖励20000元..."></textarea>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>提示：</strong>合同创建后状态为"待审批"，需要审批后才能生效。
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>创建合同
+                        </button>
+                        <a href="{{ url_for('anchors.contracts') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>返回
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 设置默认日期
+    document.addEventListener('DOMContentLoaded', function() {
+        var today = new Date();
+        var todayStr = today.toISOString().split('T')[0];
+        
+        // 开始日期默认今天
+        document.getElementById('start_date').value = todayStr;
+        
+        // 结束日期默认一年后
+        var nextYear = new Date(today);
+        nextYear.setFullYear(nextYear.getFullYear() + 1);
+        document.getElementById('end_date').value = nextYear.toISOString().split('T')[0];
+        
+        // 自动生成合同编号
+        if (!document.getElementById('contract_number').value) {
+            var now = new Date();
+            var contractNum = 'CT' + 
+                now.getFullYear() + 
+                String(now.getMonth() + 1).padStart(2, '0') + 
+                String(now.getDate()).padStart(2, '0') + 
+                String(now.getHours()).padStart(2, '0') + 
+                String(now.getMinutes()).padStart(2, '0') + 
+                String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('contract_number').value = contractNum;
+        }
+    });
+</script>
+{% endblock %}

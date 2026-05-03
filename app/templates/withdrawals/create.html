@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}申请提现 - 直播平台资金结算系统{% endblock %}
+{% block page_title %}申请提现{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- 余额提示 -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <div class="text-muted small">可提现余额</div>
+                        <div class="h3 text-success">¥{{ "%.2f"|format(available_balance) }}</div>
+                    </div>
+                    <div class="col-md-4 text-center border-start border-end">
+                        <div class="text-muted small">最小提现金额</div>
+                        <div class="h3">¥100.00</div>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="text-muted small">预计到账时间</div>
+                        <div class="h3">T+1</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-credit-card me-2"></i>提现信息
+            </div>
+            <div class="card-body">
+                {% if available_balance < 100 %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    您的可提现余额不足¥100，无法申请提现。
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('withdrawals.balance') }}" class="btn btn-primary">
+                        <i class="bi bi-arrow-left me-1"></i>返回余额页
+                    </a>
+                </div>
+                {% else %}
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">提现金额 *</label>
+                        <div class="input-group">
+                            <span class="input-group-text">¥</span>
+                            <input type="number" class="form-control" id="amount" name="amount" required step="0.01" min="100" max="{{ available_balance }}" placeholder="请输入提现金额">
+                        </div>
+                        <small class="text-muted">
+                            可提现余额：¥{{ "%.2f"|format(available_balance) }}，最小提现金额：¥100.00
+                        </small>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="mb-3">
+                        <label class="form-label"><strong>银行信息</strong></label>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="bank_name" class="form-label">开户银行 *</label>
+                        <input type="text" class="form-control" id="bank_name" name="bank_name" required value="{{ bank_name }}" placeholder="请输入开户银行">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="bank_branch" class="form-label">开户支行</label>
+                        <input type="text" class="form-control" id="bank_branch" name="bank_branch" placeholder="请输入开户支行">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="bank_account" class="form-label">银行账号 *</label>
+                        <input type="text" class="form-control" id="bank_account" name="bank_account" required value="{{ bank_account }}" placeholder="请输入银行账号">
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>温馨提示：</strong>提现申请提交后，将在1-3个工作日内审核并完成转账。
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" onclick="return confirm('确认提交提现申请吗？')">
+                            <i class="bi bi-check-circle me-1"></i>提交申请
+                        </button>
+                        <a href="{{ url_for('withdrawals.balance') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>取消
+                        </a>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
