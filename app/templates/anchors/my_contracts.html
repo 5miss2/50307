@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}我的合同 - 直播平台资金结算系统{% endblock %}
+{% block page_title %}我的合同{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-file-text me-2"></i>我的合同</span>
+    </div>
+    <div class="card-body">
+        {% if contracts %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>合同编号</th>
+                        <th>合同类型</th>
+                        <th>开始日期</th>
+                        <th>结束日期</th>
+                        <th>分成比例</th>
+                        <th>底薪</th>
+                        <th>状态</th>
+                        <th>审批状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for contract in contracts %}
+                    <tr>
+                        <td class="fw-bold">{{ contract.contract_number }}</td>
+                        <td>{{ contract.contract_type }}</td>
+                        <td>{{ contract.start_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ contract.end_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ "%.0f"|format(contract.revenue_share_rate * 100) }}%</td>
+                        <td>¥{{ "%.2f"|format(contract.base_salary) }}</td>
+                        <td>
+                            {% if contract.status == '已生效' %}
+                            <span class="badge badge-success">{{ contract.status }}</span>
+                            {% elif contract.status == '待审批' %}
+                            <span class="badge badge-warning">{{ contract.status }}</span>
+                            {% elif contract.status == '已终止' %}
+                            <span class="badge badge-danger">{{ contract.status }}</span>
+                            {% else %}
+                            <span class="badge badge-secondary">{{ contract.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if contract.approval_status == '已通过' %}
+                            <span class="badge badge-success">{{ contract.approval_status }}</span>
+                            {% elif contract.approval_status == '待审批' %}
+                            <span class="badge badge-warning">{{ contract.approval_status }}</span>
+                            {% else %}
+                            <span class="badge badge-danger">{{ contract.approval_status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('anchors.contract_detail', contract_id=contract.id) }}" class="btn btn-sm btn-outline-info" title="查看详情">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted py-4">暂无合同记录</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

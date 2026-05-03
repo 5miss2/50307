@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}编辑主播档案 - 直播平台资金结算系统{% endblock %}
+{% block page_title %}编辑主播档案{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-person-lines-fill me-2"></i>主播档案信息
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="anchor_name" class="form-label">主播名称 *</label>
+                            <input type="text" class="form-control" id="anchor_name" name="anchor_name" 
+                                   value="{{ anchor.anchor_name or '' }}" required placeholder="请输入主播名称">
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="platform_id" class="form-label">平台ID</label>
+                            <input type="text" class="form-control" id="platform_id" name="platform_id" 
+                                   value="{{ anchor.platform_id or '' }}" placeholder="请输入平台分配的ID">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="room_id" class="form-label">房间号</label>
+                            <input type="text" class="form-control" id="room_id" name="room_id" 
+                                   value="{{ anchor.room_id or '' }}" placeholder="请输入直播间号">
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="category" class="form-label">主播分类</label>
+                            <select class="form-select" id="category" name="category">
+                                <option value="">请选择分类</option>
+                                <option value="游戏" {% if anchor.category == '游戏' %}selected{% endif %}>游戏</option>
+                                <option value="娱乐" {% if anchor.category == '娱乐' %}selected{% endif %}>娱乐</option>
+                                <option value="音乐" {% if anchor.category == '音乐' %}selected{% endif %}>音乐</option>
+                                <option value="舞蹈" {% if anchor.category == '舞蹈' %}selected{% endif %}>舞蹈</option>
+                                <option value="教育" {% if anchor.category == '教育' %}selected{% endif %}>教育</option>
+                                <option value="科技" {% if anchor.category == '科技' %}selected{% endif %}>科技</option>
+                                <option value="体育" {% if anchor.category == '体育' %}selected{% endif %}>体育</option>
+                                <option value="其他" {% if anchor.category == '其他' %}selected{% endif %}>其他</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <i class="bi bi-info-circle me-2"></i>当前状态
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="text-muted small">签约状态</div>
+                                    <div>
+                                        {% if anchor.status == '已签约' %}
+                                        <span class="badge badge-success">{{ anchor.status }}</span>
+                                        {% elif anchor.status == '未签约' %}
+                                        <span class="badge badge-secondary">{{ anchor.status }}</span>
+                                        {% else %}
+                                        <span class="badge badge-danger">{{ anchor.status }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-muted small">主播等级</div>
+                                    <div>
+                                        <span class="badge badge-{{ 'primary' if anchor.level == '普通' else 'success' if anchor.level == '金牌' else 'warning' }}">
+                                            {{ anchor.level }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-muted small">签约日期</div>
+                                    <div>{{ anchor.join_date.strftime('%Y-%m-%d') if anchor.join_date else '-' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>提示：</strong>主播等级、签约状态等信息需要管理员或财务人员在合同管理中进行设置。
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>保存修改
+                        </button>
+                        {% if anchor.id %}
+                        <a href="{{ url_for('anchors.detail', anchor_id=anchor.id) }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>返回详情
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>返回首页
+                        </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

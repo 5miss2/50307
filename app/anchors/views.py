@@ -135,15 +135,9 @@ def create_contract():
         try:
             db.session.add(contract)
             
-            # 更新主播状态
-            anchor = Anchor.query.filter_by(user_id=anchor_id).first()
-            if anchor:
-                anchor.status = '已签约'
-                anchor.join_date = start_date
-            
             db.session.commit()
-            flash('合同创建成功！', 'success')
-            return redirect(url_for('anchors.contracts'))
+            flash('合同创建成功！请等待审批。', 'success')
+            return redirect(url_for('anchors.contract_detail', contract_id=contract.id))
         except Exception as e:
             db.session.rollback()
             flash(f'合同创建失败：{str(e)}', 'danger')
@@ -176,14 +170,24 @@ def approve_contract(contract_id):
     
     contract = Contract.query.get_or_404(contract_id)
     
+    if contract.approval_status != '待审批':
+        flash('该合同已审批，无法再次审批。', 'warning')
+        return redirect(url_for('anchors.contract_detail', contract_id=contract_id))
+    
     contract.approval_status = '已通过'
     contract.status = '已生效'
     contract.approved_by = current_user.id
     contract.approved_at = datetime.utcnow()
     
+    # 更新主播状态
+    anchor = Anchor.query.filter_by(user_id=contract.anchor_id).first()
+    if anchor:
+        anchor.status = '已签约'
+        anchor.join_date = contract.start_date
+    
     try:
         db.session.commit()
-        flash('合同审批通过！', 'success')
+        flash('合同审批通过！主播状态已更新为已签约。', 'success')
     except Exception as e:
         db.session.rollback()
         flash(f'审批失败：{str(e)}', 'danger')

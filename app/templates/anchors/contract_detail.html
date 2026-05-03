@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block title %}合同详情 - 直播平台资金结算系统{% endblock %}
+{% block page_title %}合同详情{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- 合同基本信息 -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-file-text me-2"></i>合同信息</span>
+                <div>
+                    <span class="badge badge-{{ 'success' if contract.status == '已生效' else 'warning' if contract.status == '待审批' else 'danger' if contract.status == '已终止' else 'secondary' }} me-2">
+                        {{ contract.status }}
+                    </span>
+                    <span class="badge badge-{{ 'success' if contract.approval_status == '已通过' else 'warning' if contract.approval_status == '待审批' else 'danger' }}">
+                        审批: {{ contract.approval_status }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td class="text-muted" style="width: 180px;">合同编号</td>
+                        <td class="fw-bold">{{ contract.contract_number }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">主播</td>
+                        <td>
+                            {% if anchor %}
+                            <a href="{{ url_for('anchors.detail', anchor_id=anchor.id) }}">
+                                {{ anchor.anchor_name }} ({{ anchor.platform_id or '-' }})
+                            </a>
+                            {% else %}
+                            {{ contract.anchor.username }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">合同类型</td>
+                        <td>{{ contract.contract_type }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">合同期限</td>
+                        <td>
+                            <strong>{{ contract.start_date.strftime('%Y-%m-%d') }}</strong>
+                            至
+                            <strong>{{ contract.end_date.strftime('%Y-%m-%d') }}</strong>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">主播分成比例</td>
+                        <td class="text-success fw-bold">{{ "%.0f"|format(contract.revenue_share_rate * 100) }}%</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">平台分成比例</td>
+                        <td class="text-danger fw-bold">{{ "%.0f"|format((1 - contract.revenue_share_rate) * 100) }}%</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">底薪</td>
+                        <td>¥{{ "%.2f"|format(contract.base_salary) }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">奖金条款</td>
+                        <td>{{ contract.bonus_terms or '无' }}</td>
+                    </tr>
+                    {% if contract.approved_by %}
+                    <tr>
+                        <td class="text-muted">审批人</td>
+                        <td>{{ contract.approver.username if contract.approver else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">审批时间</td>
+                        <td>{{ contract.approved_at.strftime('%Y-%m-%d %H:%M:%S') if contract.approved_at else '-' }}</td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td class="text-muted">创建时间</td>
+                        <td>{{ contract.created_at.strftime('%Y-%m-%d %H:%M:%S') if contract.created_at else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">更新时间</td>
+                        <td>{{ contract.updated_at.strftime('%Y-%m-%d %H:%M:%S') if contract.updated_at else '-' }}</td>
+                    </tr>
+                </table>
+                
+                <div class="d-flex gap-2 mt-4">
+                    <a href="{{ url_for('anchors.contracts') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>返回列表
+                    </a>
+                    
+                    {% if current_user.role in ['admin', 'finance'] %}
+                        {% if contract.approval_status == '待审批' %}
+                        <form method="POST" action="{{ url_for('anchors.approve_contract', contract_id=contract.id) }}" style="display: inline;"
+                              onsubmit="return confirm('确认审批通过此合同吗？审批后合同将生效。')">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle me-1"></i>审批通过
+                            </button>
+                        </form>
+                        {% endif %}
+                        
+                        {% if contract.status == '已生效' %}
+                        <form method="POST" action="{{ url_for('anchors.terminate_contract', contract_id=contract.id) }}" style="display: inline;"
+                              onsubmit="return confirm('确认终止此合同吗？终止后主播状态将变为已解约。')">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-x-circle me-1"></i>终止合同
+                            </button>
+                        </form>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- 合同操作历史 -->
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history me-2"></i>合同状态变更历史
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="d-flex mb-3">
+                        <div class="me-3 text-center">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                <i class="bi bi-plus" style="font-size: 0.8rem;"></i>
+                            </div>
+                            <div class="text-muted small mt-1">
+                                {{ contract.created_at.strftime('%Y-%m-%d') if contract.created_at else '-' }}
+                            </div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">合同创建</div>
+                            <div class="text-muted small">合同编号: {{ contract.contract_number }}</div>
+                        </div>
+                    </div>
+                    
+                    {% if contract.approval_status != '待审批' and contract.approved_at %}
+                    <div class="d-flex mb-3">
+                        <div class="me-3 text-center">
+                            <div class="bg-{{ 'success' if contract.approval_status == '已通过' else 'danger' }} text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                <i class="bi bi-{{ 'check' if contract.approval_status == '已通过' else 'x' }}" style="font-size: 0.8rem;"></i>
+                            </div>
+                            <div class="text-muted small mt-1">
+                                {{ contract.approved_at.strftime('%Y-%m-%d') if contract.approved_at else '-' }}
+                            </div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">合同审批{{ '通过' if contract.approval_status == '已通过' else '拒绝' }}</div>
+                            <div class="text-muted small">审批人: {{ contract.approver.username if contract.approver else '-' }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if contract.status == '已终止' %}
+                    <div class="d-flex">
+                        <div class="me-3 text-center">
+                            <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                <i class="bi bi-slash-circle" style="font-size: 0.8rem;"></i>
+                            </div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">合同终止</div>
+                            <div class="text-muted small">合同状态变更为已终止</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- 主播信息 -->
+        {% if anchor %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-person-circle me-2"></i>主播信息
+            </div>
+            <div class="card-body text-center">
+                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+                    <i class="bi bi-person-circle text-secondary" style="font-size: 2rem;"></i>
+                </div>
+                <h5 class="mb-1">{{ anchor.anchor_name }}</h5>
+                <p class="text-muted small mb-0">{{ anchor.platform_id or '-' }}</p>
+                <p class="text-muted small mb-3">{{ anchor.category or '未分类' }} · {{ anchor.level }}</p>
+                
+                <table class="table table-borderless table-sm text-start mb-0">
+                    <tr>
+                        <td class="text-muted">房间号</td>
+                        <td>{{ anchor.room_id or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">签约状态</td>
+                        <td>
+                            <span class="badge badge-{{ 'success' if anchor.status == '已签约' else 'secondary' }}">
+                                {{ anchor.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">签约日期</td>
+                        <td>{{ anchor.join_date.strftime('%Y-%m-%d') if anchor.join_date else '-' }}</td>
+                    </tr>
+                </table>
+                
+                <a href="{{ url_for('anchors.detail', anchor_id=anchor.id) }}" class="btn btn-outline-primary btn-sm mt-3">
+                    <i class="bi bi-eye me-1"></i>查看详情
+                </a>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- 合同状态说明 -->
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>状态说明
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6 class="fw-bold mb-2">合同状态</h6>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge badge-warning me-2">待审批</span>
+                        <small class="text-muted">合同已创建，等待审批</small>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge badge-success me-2">已生效</span>
+                        <small class="text-muted">合同审批通过，正在执行</small>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge badge-danger me-2">已终止</span>
+                        <small class="text-muted">合同已提前终止</small>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="badge badge-secondary me-2">已过期</span>
+                        <small class="text-muted">合同已到期</small>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div>
+                    <h6 class="fw-bold mb-2">审批状态</h6>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge badge-warning me-2">待审批</span>
+                        <small class="text-muted">等待审批</small>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge badge-success me-2">已通过</span>
+                        <small class="text-muted">审批通过</small>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="badge badge-danger me-2">已拒绝</span>
+                        <small class="text-muted">审批拒绝</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

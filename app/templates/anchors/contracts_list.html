@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}合同管理 - 直播平台资金结算系统{% endblock %}
+{% block page_title %}合同管理{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-file-text me-2"></i>合同列表</span>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('anchors.list') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-people me-1"></i>主播列表
+            </a>
+            <a href="{{ url_for('anchors.create_contract') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>新建合同
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if contracts %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>合同编号</th>
+                        <th>主播</th>
+                        <th>合同类型</th>
+                        <th>开始日期</th>
+                        <th>结束日期</th>
+                        <th>分成比例</th>
+                        <th>底薪</th>
+                        <th>状态</th>
+                        <th>审批状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for contract in contracts %}
+                    <tr>
+                        <td class="fw-bold">{{ contract.contract_number }}</td>
+                        <td>
+                            {% if contract.anchor.anchor_profile %}
+                            {{ contract.anchor.anchor_profile.anchor_name }}
+                            {% else %}
+                            {{ contract.anchor.username }}
+                            {% endif %}
+                        </td>
+                        <td>{{ contract.contract_type }}</td>
+                        <td>{{ contract.start_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ contract.end_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ "%.0f"|format(contract.revenue_share_rate * 100) }}%</td>
+                        <td>¥{{ "%.2f"|format(contract.base_salary) }}</td>
+                        <td>
+                            {% if contract.status == '已生效' %}
+                            <span class="badge badge-success">{{ contract.status }}</span>
+                            {% elif contract.status == '待审批' %}
+                            <span class="badge badge-warning">{{ contract.status }}</span>
+                            {% elif contract.status == '已终止' %}
+                            <span class="badge badge-danger">{{ contract.status }}</span>
+                            {% else %}
+                            <span class="badge badge-secondary">{{ contract.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if contract.approval_status == '已通过' %}
+                            <span class="badge badge-success">{{ contract.approval_status }}</span>
+                            {% elif contract.approval_status == '待审批' %}
+                            <span class="badge badge-warning">{{ contract.approval_status }}</span>
+                            {% else %}
+                            <span class="badge badge-danger">{{ contract.approval_status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('anchors.contract_detail', contract_id=contract.id) }}" class="btn btn-outline-info" title="查看详情">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if contract.approval_status == '待审批' %}
+                                <form method="POST" action="{{ url_for('anchors.approve_contract', contract_id=contract.id) }}" style="display: inline;" 
+                                      onsubmit="return confirm('确认审批通过此合同吗？')">
+                                    <button type="submit" class="btn btn-outline-success" title="审批通过">
+                                        <i class="bi bi-check-circle"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 分页 -->
+        {% if pagination.pages > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('anchors.contracts', page=pagination.prev_num) }}">上一页</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">上一页</span>
+                </li>
+                {% endif %}
+                
+                {% for page_num in pagination.iter_pages() %}
+                {% if page_num %}
+                {% if page_num != pagination.page %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('anchors.contracts', page=page_num) }}">{{ page_num }}</a>
+                </li>
+                {% else %}
+                <li class="page-item active">
+                    <span class="page-link">{{ page_num }}</span>
+                </li>
+                {% endif %}
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('anchors.contracts', page=pagination.next_num) }}">下一页</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">下一页</span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <p class="text-center text-muted py-4">暂无合同数据</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
