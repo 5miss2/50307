@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}添加礼物 - 直播平台资金结算系统{% endblock %}
+{% block page_title %}添加礼物{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-gift me-2"></i>礼物信息
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">礼物名称 *</label>
+                            <input type="text" class="form-control" id="name" name="name" required placeholder="请输入礼物名称">
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="category" class="form-label">礼物分类 *</label>
+                            <select class="form-select" id="category" name="category" required>
+                                <option value="">请选择分类</option>
+                                <option value="普通礼物">普通礼物</option>
+                                <option value="豪华礼物">豪华礼物</option>
+                                <option value="特效礼物">特效礼物</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">礼物描述</label>
+                        <textarea class="form-control" id="description" name="description" rows="2" placeholder="请输入礼物描述"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="price" class="form-label">虚拟价格 *</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="price" name="price" required step="0.01" placeholder="请输入虚拟价格">
+                                <span class="input-group-text">虚拟币</span>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="real_value" class="form-label">实际价值 *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">¥</span>
+                                <input type="number" class="form-control" id="real_value" name="real_value" required step="0.01" placeholder="请输入实际价值">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="image_url" class="form-label">礼物图片URL</label>
+                        <input type="url" class="form-control" id="image_url" name="image_url" placeholder="请输入图片URL">
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="sort_order" class="form-label">排序</label>
+                            <input type="number" class="form-control" id="sort_order" name="sort_order" value="0" placeholder="数字越小越靠前">
+                            <small class="text-muted">数字越小显示越靠前</small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label d-block">状态</label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="is_active" name="is_active" checked>
+                                <label class="form-check-label" for="is_active">启用</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>保存
+                        </button>
+                        <a href="{{ url_for('gifts.list') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>返回
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

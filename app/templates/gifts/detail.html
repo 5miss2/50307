@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}礼物详情 - 直播平台资金结算系统{% endblock %}
+{% block page_title %}礼物详情{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-gift me-2"></i>礼物信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td class="text-muted" style="width: 150px;">礼物名称</td>
+                        <td class="fw-bold">{{ gift.name }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">分类</td>
+                        <td>
+                            <span class="badge badge-{{ 'primary' if gift.category == '普通礼物' else 'success' if gift.category == '豪华礼物' else 'info' }}">
+                                {{ gift.category }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">描述</td>
+                        <td>{{ gift.description or '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">虚拟价格</td>
+                        <td>{{ gift.price }} 虚拟币</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">实际价值</td>
+                        <td>¥{{ "%.2f"|format(gift.real_value) }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">排序</td>
+                        <td>{{ gift.sort_order }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">状态</td>
+                        <td>
+                            {% if gift.is_active %}
+                            <span class="badge badge-success">启用</span>
+                            {% else %}
+                            <span class="badge badge-danger">禁用</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">创建时间</td>
+                        <td>{{ gift.created_at.strftime('%Y-%m-%d %H:%M') if gift.created_at else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">更新时间</td>
+                        <td>{{ gift.updated_at.strftime('%Y-%m-%d %H:%M') if gift.updated_at else '-' }}</td>
+                    </tr>
+                </table>
+                
+                <div class="d-flex gap-2 mt-4">
+                    <a href="{{ url_for('gifts.list') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>返回列表
+                    </a>
+                    {% if current_user.role in ['admin', 'finance'] %}
+                    <a href="{{ url_for('gifts.edit', gift_id=gift.id) }}" class="btn btn-primary">
+                        <i class="bi bi-pencil me-1"></i>编辑
+                    </a>
+                    <form method="POST" action="{{ url_for('gifts.toggle_status', gift_id=gift.id) }}" style="display: inline;">
+                        <button type="submit" class="btn btn-{{ 'warning' if gift.is_active else 'success' }}">
+                            <i class="bi bi-{{ 'pause' if gift.is_active else 'play' }} me-1"></i>
+                            {{ '禁用' if gift.is_active else '启用' }}
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-graph-up me-2"></i>使用统计
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="text-muted small">打赏次数</div>
+                    <div class="h3">{{ total_rewards }}</div>
+                </div>
+                <div class="mb-3">
+                    <div class="text-muted small">总数量</div>
+                    <div class="h3">{{ total_quantity }}</div>
+                </div>
+                <div>
+                    <div class="text-muted small">总价值</div>
+                    <div class="h3 text-success">¥{{ "%.2f"|format(total_value) }}</div>
+                </div>
+            </div>
+        </div>
+        
+        {% if recent_rewards %}
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history me-2"></i>最近使用记录
+            </div>
+            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                {% for reward in recent_rewards %}
+                <div class="d-flex justify-content-between align-items-center p-2 border-bottom">
+                    <div>
+                        <div class="small">{{ reward.user_name or '匿名' }}</div>
+                        <div class="text-muted small">{{ reward.reward_time.strftime('%Y-%m-%d %H:%M') }}</div>
+                    </div>
+                    <div class="text-end">
+                        <div>×{{ reward.quantity }}</div>
+                        <div class="text-success">¥{{ "%.2f"|format(reward.total_value) }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

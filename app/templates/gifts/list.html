@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}礼物管理 - 直播平台资金结算系统{% endblock %}
+{% block page_title %}礼物管理{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-gift me-2"></i>礼物列表</span>
+        {% if current_user.role in ['admin', 'finance'] %}
+        <a href="{{ url_for('gifts.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>添加礼物
+        </a>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        {% if gifts %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>礼物名称</th>
+                        <th>分类</th>
+                        <th>虚拟价格</th>
+                        <th>实际价值</th>
+                        <th>状态</th>
+                        <th>排序</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for gift in gifts %}
+                    <tr>
+                        <td>{{ gift.id }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                {% if gift.image_url %}
+                                <img src="{{ gift.image_url }}" alt="{{ gift.name }}" style="width: 30px; height: 30px; object-fit: contain; margin-right: 10px;">
+                                {% else %}
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center" style="width: 30px; height: 30px; margin-right: 10px;">
+                                    <i class="bi bi-gift text-muted"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <div class="fw-bold">{{ gift.name }}</div>
+                                    {% if gift.description %}
+                                    <div class="text-muted small">{{ gift.description[:30] }}{% if gift.description|length > 30 %}...{% endif %}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-{{ 'primary' if gift.category == '普通礼物' else 'success' if gift.category == '豪华礼物' else 'info' }}">
+                                {{ gift.category }}
+                            </span>
+                        </td>
+                        <td>{{ gift.price }}</td>
+                        <td>¥{{ "%.2f"|format(gift.real_value) }}</td>
+                        <td>
+                            {% if gift.is_active %}
+                            <span class="badge badge-success">启用</span>
+                            {% else %}
+                            <span class="badge badge-danger">禁用</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ gift.sort_order }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('gifts.detail', gift_id=gift.id) }}" class="btn btn-outline-info" title="查看详情">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if current_user.role in ['admin', 'finance'] %}
+                                <a href="{{ url_for('gifts.edit', gift_id=gift.id) }}" class="btn btn-outline-primary" title="编辑">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 分页 -->
+        {% if pagination.pages > 1 %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('gifts.list', page=pagination.prev_num) }}">上一页</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">上一页</span>
+                </li>
+                {% endif %}
+                
+                {% for page_num in pagination.iter_pages() %}
+                {% if page_num %}
+                {% if page_num != pagination.page %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('gifts.list', page=page_num) }}">{{ page_num }}</a>
+                </li>
+                {% else %}
+                <li class="page-item active">
+                    <span class="page-link">{{ page_num }}</span>
+                </li>
+                {% endif %}
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if pagination.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('gifts.list', page=pagination.next_num) }}">下一页</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">下一页</span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <p class="text-center text-muted py-4">暂无礼物数据</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
