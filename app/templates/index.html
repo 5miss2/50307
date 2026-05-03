@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+{% block title %}仪表盘 - 直播平台资金结算系统{% endblock %}
+{% block page_title %}仪表盘{% endblock %}
+
+{% block content %}
+<div class="row">
+    {% if current_user.role in ['admin', 'finance'] %}
+    <!-- 管理员/财务视图 -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon primary me-3">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ total_anchors }}</div>
+                    <div class="stat-label">签约主播数</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon success me-3">
+                    <i class="bi bi-gift"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ total_gifts }}</div>
+                    <div class="stat-label">在售礼物数</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon warning me-3">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+                <div>
+                    <div class="stat-value">¥{{ "%.2f"|format(today_rewards) }}</div>
+                    <div class="stat-label">今日打赏金额</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon danger me-3">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ pending_settlements + pending_withdrawals }}</div>
+                    <div class="stat-label">待处理事项</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 快捷操作 -->
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning-charge me-2"></i>快捷操作
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2 col-sm-4 mb-2">
+                        <a href="{{ url_for('settlements.create') }}" class="btn btn-primary w-100">
+                            <i class="bi bi-file-text me-1"></i>创建结算
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-sm-4 mb-2">
+                        <a href="{{ url_for('settlements.batch_create') }}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-files me-1"></i>批量结算
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-sm-4 mb-2">
+                        <a href="{{ url_for('earnings.calculate') }}" class="btn btn-success w-100">
+                            <i class="bi bi-calculator me-1"></i>收益计算
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-sm-4 mb-2">
+                        <a href="{{ url_for('gifts.create') }}" class="btn btn-warning w-100">
+                            <i class="bi bi-gift me-1"></i>添加礼物
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-sm-4 mb-2">
+                        <a href="{{ url_for('taxes.generate') }}" class="btn btn-info w-100">
+                            <i class="bi bi-receipt me-1"></i>生成税单
+                        </a>
+                    </div>
+                    <div class="col-md-2 col-sm-4 mb-2">
+                        <a href="{{ url_for('rewards.create') }}" class="btn btn-secondary w-100">
+                            <i class="bi bi-plus-circle me-1"></i>录入打赏
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 最近打赏记录 -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-cash-stack me-2"></i>最近打赏记录</span>
+                <a href="{{ url_for('rewards.list') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if recent_rewards %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>礼物</th>
+                                <th>用户</th>
+                                <th>数量</th>
+                                <th>金额</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reward in recent_rewards %}
+                            <tr>
+                                <td>{{ reward.reward_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>{{ reward.gift.name if reward.gift else '-' }}</td>
+                                <td>{{ reward.user_name or '匿名' }}</td>
+                                <td>{{ reward.quantity }}</td>
+                                <td>¥{{ "%.2f"|format(reward.total_value) }}</td>
+                                <td>
+                                    {% if reward.is_settled %}
+                                    <span class="badge badge-success">已结算</span>
+                                    {% else %}
+                                    <span class="badge badge-warning">待结算</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">暂无打赏记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- 待处理结算 -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history me-2"></i>待处理结算
+            </div>
+            <div class="card-body">
+                {% if recent_settlements %}
+                {% for settlement in recent_settlements %}
+                <div class="d-flex justify-content-between align-items-center p-2 border-bottom">
+                    <div>
+                        <div class="fw-bold">{{ settlement.settlement_number }}</div>
+                        <div class="text-muted small">{{ settlement.period_start.strftime('%Y-%m-%d') }} ~ {{ settlement.period_end.strftime('%Y-%m-%d') }}</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold">¥{{ "%.2f"|format(settlement.net_amount) }}</div>
+                        <span class="badge badge-{{ 'warning' if settlement.status == '待处理' else 'success' if settlement.status == '已支付' else 'info' }}">{{ settlement.status }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-center text-muted py-4">暂无结算记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    {% else %}
+    <!-- 主播视图 -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon primary me-3">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ anchor.anchor_name }}</div>
+                    <div class="stat-label">主播名称</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon success me-3">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+                <div>
+                    <div class="stat-value">¥{{ "%.2f"|format(total_earnings) }}</div>
+                    <div class="stat-label">累计收益</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon warning me-3">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+                <div>
+                    <div class="stat-value">¥{{ "%.2f"|format(today_rewards) }}</div>
+                    <div class="stat-label">今日打赏</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="stat-icon danger me-3">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ pending_withdrawals }}</div>
+                    <div class="stat-label">待审核提现</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 快捷操作 -->
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning-charge me-2"></i>快捷操作
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 col-sm-6 mb-2">
+                        <a href="{{ url_for('withdrawals.balance') }}" class="btn btn-primary w-100">
+                            <i class="bi bi-wallet2 me-1"></i>查看余额
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-2">
+                        <a href="{{ url_for('withdrawals.create') }}" class="btn btn-success w-100">
+                            <i class="bi bi-credit-card me-1"></i>申请提现
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-2">
+                        <a href="{{ url_for('earnings.list') }}" class="btn btn-info w-100">
+                            <i class="bi bi-graph-up me-1"></i>收益明细
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-sm-6 mb-2">
+                        <a href="{{ url_for('settlements.list') }}" class="btn btn-warning w-100">
+                            <i class="bi bi-file-text me-1"></i>结算记录
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 最近打赏记录 -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-cash-stack me-2"></i>最近打赏记录</span>
+                <a href="{{ url_for('rewards.list') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if recent_rewards %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>礼物</th>
+                                <th>用户</th>
+                                <th>数量</th>
+                                <th>金额</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reward in recent_rewards %}
+                            <tr>
+                                <td>{{ reward.reward_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>{{ reward.gift.name if reward.gift else '-' }}</td>
+                                <td>{{ reward.user_name or '匿名' }}</td>
+                                <td>{{ reward.quantity }}</td>
+                                <td>¥{{ "%.2f"|format(reward.total_value) }}</td>
+                                <td>
+                                    {% if reward.is_settled %}
+                                    <span class="badge badge-success">已结算</span>
+                                    {% else %}
+                                    <span class="badge badge-warning">待结算</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">暂无打赏记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

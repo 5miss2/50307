@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}创建结算 - 直播平台资金结算系统{% endblock %}
+{% block page_title %}创建结算{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-file-text me-2"></i>结算信息
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="anchor_id" class="form-label">选择主播 *</label>
+                            <select class="form-select" id="anchor_id" name="anchor_id" required>
+                                <option value="">请选择主播</option>
+                                {% for anchor in anchors %}
+                                <option value="{{ anchor.user_id }}">{{ anchor.anchor_name }} ({{ anchor.platform_id or '未设置平台ID' }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="settlement_type" class="form-label">结算类型 *</label>
+                            <select class="form-select" id="settlement_type" name="settlement_type" required>
+                                <option value="">请选择结算类型</option>
+                                {% for type in settlement_types %}
+                                <option value="{{ type }}">{{ type }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="period_start" class="form-label">结算开始日期 *</label>
+                            <input type="date" class="form-control" id="period_start" name="period_start" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="period_end" class="form-label">结算结束日期 *</label>
+                            <input type="date" class="form-control" id="period_end" name="period_end" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">备注</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="2" placeholder="请输入备注信息"></textarea>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>说明：</strong>系统将自动计算选定周期内该主播的所有未结算收益，并生成结算单。
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>创建结算
+                        </button>
+                        <a href="{{ url_for('settlements.list') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>返回
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

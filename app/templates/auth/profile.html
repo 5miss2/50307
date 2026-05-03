@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}个人信息 - 直播平台资金结算系统{% endblock %}
+{% block page_title %}个人信息{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-person-circle me-2"></i>基本信息
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">用户名</label>
+                        <div class="col-sm-9">
+                            <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                            <small class="text-muted">用户名不可修改</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label">角色</label>
+                        <div class="col-sm-9">
+                            <input type="text" class="form-control" value="{% if user.role == 'admin' %}管理员{% elif user.role == 'finance' %}财务人员{% else %}主播{% endif %}" disabled>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <label for="email" class="col-sm-3 col-form-label">邮箱</label>
+                        <div class="col-sm-9">
+                            <input type="email" class="form-control" id="email" name="email" value="{{ user.email or '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <label for="phone" class="col-sm-3 col-form-label">手机号</label>
+                        <div class="col-sm-9">
+                            <input type="tel" class="form-control" id="phone" name="phone" value="{{ user.phone or '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <label for="real_name" class="col-sm-3 col-form-label">真实姓名</label>
+                        <div class="col-sm-9">
+                            <input type="text" class="form-control" id="real_name" name="real_name" value="{{ user.real_name or '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <label for="id_card" class="col-sm-3 col-form-label">身份证号</label>
+                        <div class="col-sm-9">
+                            <input type="text" class="form-control" id="id_card" name="id_card" value="{{ user.id_card or '' }}">
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row mb-3">
+                        <label class="col-sm-3 col-form-label"><strong>银行信息</strong></label>
+                        <div class="col-sm-9">
+                            <small class="text-muted">用于提现转账</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <label for="bank_name" class="col-sm-3 col-form-label">开户银行</label>
+                        <div class="col-sm-9">
+                            <input type="text" class="form-control" id="bank_name" name="bank_name" value="{{ user.bank_name or '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <label for="bank_account" class="col-sm-3 col-form-label">银行账号</label>
+                        <div class="col-sm-9">
+                            <input type="text" class="form-control" id="bank_account" name="bank_account" value="{{ user.bank_account or '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-sm-9 offset-sm-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>保存修改
+                            </button>
+                            <a href="{{ url_for('auth.change_password') }}" class="btn btn-outline-secondary ms-2">
+                                <i class="bi bi-key me-1"></i>修改密码
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle me-2"></i>账户信息
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td class="text-muted">注册时间</td>
+                        <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M') if user.created_at else '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted">账户状态</td>
+                        <td>
+                            {% if user.is_active %}
+                            <span class="badge badge-success">正常</span>
+                            {% else %}
+                            <span class="badge badge-danger">禁用</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightbulb me-2"></i>安全提示
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <small>请定期修改密码以保护账户安全</small>
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <small>请确保银行信息准确无误</small>
+                    </li>
+                    <li>
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        <small>如有疑问请联系管理员</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
